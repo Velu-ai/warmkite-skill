@@ -49,7 +49,7 @@ Templates in texts: `{{first_name}}`, `{{company}}`, `{{why_now}}`.
 |---|---|---|
 | `linkedin.campaign.create` | `name` string (required, `"DevRel leads"`), `message1` string (required), `invite_note` string (max 200), `followup1` string, `followup2` string, `message1_after_days` integer (`0`), `followup1_after_days` integer (`3`), `followup2_after_days` integer (`4`), `withdraw_after_days` integer (`21`) | the campaign |
 | `linkedin.campaign.update` | `campaign_id` integer (optional), then any field of create | the campaign; changes apply to steps not yet sent |
-| `linkedin.campaign.add_contacts` | `campaign_id` integer (optional), `contacts` array (1-500) of `{profile_url, first_name, company, signal, why_now, texts?: {invite_note, message1, followup1, followup2}}` | `charge_usd`, `contacts_usd`, `sending_months_usd`, `credit_used_usd`, `added`, `skipped`, `skipped_details`, `months_added`, `paid_until`, `projected_finish`, `queue_size` |
+| `linkedin.campaign.add_contacts` | `max_charge_usd` number (required through treg: the most this call can cost; over it the call answers 400 `over_max_charge` with the exact cost and adds nothing), `campaign_id` integer (optional), `contacts` array (1-500) of `{profile_url, first_name, company, signal, why_now, texts?: {invite_note, message1, followup1, followup2}}` | `charge_usd`, `contacts_usd`, `sending_months_usd`, `credit_used_usd`, `added`, `skipped`, `skipped_details`, `months_added`, `paid_until`, `projected_finish`, `queue_size` |
 | `linkedin.campaign.get` | `campaign_id` integer (optional) | counts by state, accept and reply rates by signal |
 | `linkedin.campaign.list` | none | `campaigns` |
 | `linkedin.campaign.pause` / `linkedin.campaign.resume` | `campaign_id` integer (optional) | the campaign |
@@ -57,7 +57,7 @@ Templates in texts: `{{first_name}}`, `{{company}}`, `{{why_now}}`.
 Example `add_contacts` body:
 
 ```json
-{"contacts": [{"profile_url": "https://www.linkedin.com/in/williamhgates", "first_name": "Bill",
+{"max_charge_usd": 10, "contacts": [{"profile_url": "https://www.linkedin.com/in/williamhgates", "first_name": "Bill",
   "company": "Gates Foundation", "signal": "hiring", "why_now": "your team is hiring"}]}
 ```
 
