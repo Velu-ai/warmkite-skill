@@ -8,7 +8,7 @@ invite them with a personal note, follow up, and handle replies.
 ## Install
 
 ```bash
-npx skills add Velu-ai/wowreach-skill
+npx skills add Velu-ai/warmkite-skill
 ```
 
 You also need Treg set up and signed in. In Claude Code:
