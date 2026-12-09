@@ -54,8 +54,11 @@ Show the user the list and the notes before adding anyone. Adding contacts costs
   `{"name":"…","invite_note":"…","message1":"…","followup1":"…","followup2":"…"}`.
   Texts support `{{first_name}}`, `{{company}}` and `{{why_now}}`.
 - `linkedin.campaign.add_contacts`:
-  `{"contacts":[{"profile_url":"…","first_name":"…","company":"…","signal":"…","why_now":"…","texts":{"invite_note":"…"}}]}`
-  (up to 500 per call). Add `--header Idempotency-Key=<any unique string>` so a retry is never
+  `{"max_charge_usd":…,"contacts":[{"profile_url":"…","first_name":"…","company":"…","signal":"…","why_now":"…","texts":{"invite_note":"…"}}]}`
+  (up to 500 per call). Cost: 15¢ per contact, plus $3 when the account has no paid sending month
+  running (the first add, or the first add after a month ends). Set `max_charge_usd` to
+  0.15 × contacts + 3; if it answers `over_max_charge`, show the user the exact cost it names and
+  ask before retrying with a higher cap. Add `--header Idempotency-Key=<any unique string>` so a retry is never
   billed twice. The response says what was charged (`charge_usd`), what was added and skipped
   (with reasons), and the projected finish date. Tell the user those numbers.
 
