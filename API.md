@@ -41,7 +41,7 @@ Templates in texts: `{{first_name}}`, `{{company}}`, `{{why_now}}`.
 |---|---|---|
 | `linkedin.account.connect` | `timezone` string (IANA, e.g. `"Asia/Kolkata"`), `work_start` string `"09:00"`, `work_end` string `"17:00"`; all optional | `connect_url` (give it to the user; valid 1 hour), `expires_at`, `status`, `note` |
 | `linkedin.account.status` | none | `status` (`connected`, `needs_reconnect`, `paused`, `disconnected`), `reason`, `paid_until`, `queue_size`, `projected_finish`, `today` (caps and counts), `sending_today` |
-| `linkedin.account.disconnect` | none | queued contacts become credit; the stored sign-in is deleted |
+| `linkedin.account.disconnect` | `delete_data` boolean (optional) | queued contacts become credit; the stored email, password and session are deleted. With `delete_data: true`, contacts, conversations, messages and campaigns are erased too (billing totals kept) |
 
 ### Campaign
 
