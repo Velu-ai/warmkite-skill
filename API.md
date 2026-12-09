@@ -9,7 +9,7 @@ balance. Pricing: <https://warmkite.com/#pricing>.
 
 - Through treg (normal): `treg call warmkite.linkedin.campaign.create --method POST --data '{...}'`.
   treg adds the credential and keeps each team's data apart.
-- Directly, with your own key: `POST https://vs8mws549l.execute-api.ap-south-1.amazonaws.com/v1/<operation>`,
+- Directly, with your own key: `POST https://api.warmkite.com/v1/<operation>`,
   header `Authorization: Bearer wk_...`, JSON body. Your key names your workspace.
 
 Every operation is `POST /v1/<operation>` with a JSON body (`{}` when it takes none). Charged
