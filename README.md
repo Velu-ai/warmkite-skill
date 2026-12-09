@@ -1,23 +1,19 @@
-# Warmkite skill
+# Warmkite skills
 
-Pay per use LinkedIn outreach for your AI agents. This skill teaches your agent (Claude Code,
-Cursor, Codex and others) to run LinkedIn campaigns with Warmkite through
-[Treg](https://treg.to): connect your LinkedIn account, find people with a real reason to talk,
-invite them with a personal note, follow up, and handle replies.
+Pay per use LinkedIn outreach for your AI agents (Claude Code, Cursor, Codex and others): connect
+your LinkedIn account, find people with a real reason to talk, invite them with a personal note,
+follow up, and handle replies.
 
-## Install
+Two skills, pick one:
 
-```bash
-npx skills add Velu-ai/warmkite-skill
-```
+| Skill | Use it when | Install |
+|---|---|---|
+| `warmkite-api` | You have a Warmkite API key from [app.warmkite.com](https://app.warmkite.com/app/) | `npx skills add Velu-ai/warmkite-skill --skill warmkite-api` |
+| `warmkite` | You use Warmkite through [Treg](https://treg.to) | `npx skills add Velu-ai/warmkite-skill --skill warmkite` |
 
-You also need Treg set up and signed in. In Claude Code:
+For `warmkite-api`, set your key: `export WARMKITE_API_KEY=...`
 
-```
-/plugin marketplace add superdesigndev/treg
-/plugin install treg@treg
-```
+For `warmkite`, set up Treg in Claude Code first: `/plugin marketplace add superdesigndev/treg`,
+`/plugin install treg@treg`, then `/mcp`, pick treg and sign in.
 
-Then run `/mcp`, pick treg and sign in.
-
-More: https://warmkite.com
+API docs: https://warmkite.com/docs/ (for agents: https://warmkite.com/llms.txt)
