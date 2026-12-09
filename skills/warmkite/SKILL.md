@@ -53,14 +53,17 @@ Show the user the list and the notes before adding anyone. Adding contacts costs
 - `linkedin.campaign.create`:
   `{"name":"…","invite_note":"…","message1":"…","followup1":"…","followup2":"…"}`.
   Texts support `{{first_name}}`, `{{company}}` and `{{why_now}}`.
+- Price it first, every time: call `linkedin.campaign.quote` with exactly the body you will send to
+  add_contacts. It is free, adds nothing, and its `charge_usd` is the exact charge (duplicates and
+  skips are free; `sending_months_usd` is $3 when the account has no paid sending month running).
+  Tell the user plainly, e.g. "This adds 40 people: $6.00, plus $3 for this month's sending.
+  Total $9.00. OK?" Add nobody until they say yes.
 - `linkedin.campaign.add_contacts`:
-  `{"max_charge_usd":…,"contacts":[{"profile_url":"…","first_name":"…","company":"…","signal":"…","why_now":"…","texts":{"invite_note":"…"}}]}`
-  (up to 500 per call). Cost: 15¢ per contact, plus $3 when the account has no paid sending month
-  running (the first add, or the first add after a month ends). Set `max_charge_usd` to
-  0.15 × contacts + 3; if it answers `over_max_charge`, show the user the exact cost it names and
-  ask before retrying with a higher cap. Add `--header Idempotency-Key=<any unique string>` so a retry is never
-  billed twice. The response says what was charged (`charge_usd`), what was added and skipped
-  (with reasons), and the projected finish date. Tell the user those numbers.
+  `{"max_charge_usd":<the quote's charge_usd>,"contacts":[{"profile_url":"…","first_name":"…","company":"…","signal":"…","why_now":"…","texts":{"invite_note":"…"}}]}`
+  (up to 500 per call). Cost: 15¢ per contact, plus $3 when no paid sending month is running.
+  If it answers `over_max_charge` (something changed since the quote), show the user the new
+  cost it names and ask again. Add `--header Idempotency-Key=<any unique string>` so a retry is
+  never billed twice. Tell the user what was charged, added and skipped.
 
 Writing notes:
 - Lead with the signal: "Saw your comment on…", "Congrats on the new role at…".
