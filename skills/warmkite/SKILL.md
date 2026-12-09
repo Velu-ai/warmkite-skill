@@ -55,12 +55,12 @@ Show the user the list and the notes before adding anyone. Adding contacts costs
   Texts support `{{first_name}}`, `{{company}}` and `{{why_now}}`.
 - Price it first, every time: call `linkedin.campaign.quote` with exactly the body you will send to
   add_contacts. It is free, adds nothing, and its `charge_usd` is the exact charge (duplicates and
-  skips are free; `sending_months_usd` is $3 when the account has no paid sending month running).
-  Tell the user plainly, e.g. "This adds 40 people: $6.00, plus $3 for this month's sending.
-  Total $9.00. OK?" Add nobody until they say yes.
+  skips are free; `sending_months_usd` is $3 for each month of sending the list needs beyond what is paid).
+  Tell the user plainly, e.g. "This adds 100 people: $15.00, plus $6 for 2 months of sending.
+  Total $21.00. OK?" Add nobody until they say yes.
 - `linkedin.campaign.add_contacts`:
   `{"max_charge_usd":<the quote's charge_usd>,"contacts":[{"profile_url":"…","first_name":"…","company":"…","signal":"…","why_now":"…","texts":{"invite_note":"…"}}]}`
-  (up to 500 per call). Cost: 15¢ per contact, plus $3 when no paid sending month is running.
+  (up to 500 per call). Cost: 15¢ per contact, plus $3 per sending month the list needs, charged upfront.
   If it answers `over_max_charge` (something changed since the quote), show the user the new
   cost it names and ask again. Add `--header Idempotency-Key=<any unique string>` so a retry is
   never billed twice. Tell the user what was charged, added and skipped.
