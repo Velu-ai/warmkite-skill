@@ -1,11 +1,11 @@
 ---
-name: wowreach
-description: Run LinkedIn outreach for the user with WowReach through Treg. Use when the user wants to invite people on LinkedIn, run a LinkedIn campaign, follow up with people, connect their LinkedIn account, or read and answer LinkedIn replies.
+name: warmkite
+description: Run LinkedIn outreach for the user with Warmkite through Treg. Use when the user wants to invite people on LinkedIn, run a LinkedIn campaign, follow up with people, connect their LinkedIn account, or read and answer LinkedIn replies.
 ---
 
-# WowReach: LinkedIn outreach through Treg
+# Warmkite: LinkedIn outreach through Treg
 
-WowReach reaches people on LinkedIn for the user: a connection invite with a personal note, a
+Warmkite reaches people on LinkedIn for the user: a connection invite with a personal note, a
 message after they accept, up to 2 follow-ups, and a full stop the moment they reply. Replies come
 back to you as conversation threads. Every call goes through Treg and is billed to the user's Treg
 balance.
@@ -15,8 +15,8 @@ balance.
 1. Treg must be set up and signed in (`treg balance` works). If not, tell the user to install Treg
    first: `/plugin marketplace add superdesigndev/treg`, `/plugin install treg@treg`, then `/mcp`
    and sign in. Or, from a terminal: `curl -fsSL https://treg.to/install.sh | sh` and `treg login`.
-2. Find the WowReach endpoints once per session:
-   `treg catalog search "wowreach linkedin"`. Each endpoint id ends in one of the operation names
+2. Find the Warmkite endpoints once per session:
+   `treg catalog search "warmkite linkedin"`. Each endpoint id ends in one of the operation names
    below (for example `…linkedin.campaign.create`). Use `treg catalog get <id>` to see its inputs.
 3. Call an endpoint with JSON:
    `treg call <id> --method POST --data '<json>'`.
@@ -66,7 +66,7 @@ Writing notes:
 
 ### 4. Let it run
 
-WowReach does the rest at a human pace: invites only in the user's working hours on weekdays,
+Warmkite does the rest at a human pace: invites only in the user's working hours on weekdays,
 a slow warm-up for new accounts (about 5 invites a day rising to about 20), a weekly cap, stale
 invites withdrawn after 21 days, and a full pause with an alert on any LinkedIn warning. You
 cannot turn these limits off. Don't promise the user faster sending.
