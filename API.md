@@ -24,7 +24,7 @@ Errors: HTTP 4xx/5xx with `{"error": {"code": "...", "message": "..."}}`.
 | What | Price |
 |---|---|
 | Each contact added (`linkedin.campaign.add_contacts`) | 15¢, covers its invite, first message and follow-ups |
-| Each extra 30 days of sending, when a queue outgrows the paid period | $3 |
+| Each month the account actually sends (its dedicated IP): the first add pays the month starting that day; later months only if sending runs into them | $3 |
 | Each reply you send (`linkedin.message.reply`) | 5¢ |
 | Everything else | free |
 
@@ -49,7 +49,7 @@ Templates in texts: `{{first_name}}`, `{{company}}`, `{{why_now}}`.
 |---|---|---|
 | `linkedin.campaign.create` | `name` string (required, `"DevRel leads"`), `message1` string (required), `invite_note` string (max 200), `followup1` string, `followup2` string, `message1_after_days` integer (`0`), `followup1_after_days` integer (`3`), `followup2_after_days` integer (`4`), `withdraw_after_days` integer (`21`) | the campaign |
 | `linkedin.campaign.update` | `campaign_id` integer (optional), then any field of create | the campaign; changes apply to steps not yet sent |
-| `linkedin.campaign.add_contacts` | `max_charge_usd` number (required through treg: the most this call can cost; over it the call answers 400 `over_max_charge` with the exact cost and adds nothing), `campaign_id` integer (optional), `contacts` array (1-500) of `{profile_url, first_name, company, signal, why_now, texts?: {invite_note, message1, followup1, followup2}}` | `charge_usd`, `contacts_usd`, `sending_months_usd`, `credit_used_usd`, `added`, `skipped`, `skipped_details`, `months_added`, `paid_until`, `projected_finish`, `queue_size` |
+| `linkedin.campaign.add_contacts` | `max_charge_usd` number (required through treg: the most this call can cost, 15¢ per contact plus $3 when no paid month is running; over it the call answers 400 `over_max_charge` with the exact cost and adds nothing), `campaign_id` integer (optional), `contacts` array (1-500) of `{profile_url, first_name, company, signal, why_now, texts?: {invite_note, message1, followup1, followup2}}` | `charge_usd`, `contacts_usd`, `sending_months_usd`, `credit_used_usd`, `added`, `skipped`, `skipped_details`, `months_added`, `paid_until`, `projected_finish`, `queue_size` |
 | `linkedin.campaign.get` | `campaign_id` integer (optional) | counts by state, accept and reply rates by signal |
 | `linkedin.campaign.list` | none | `campaigns` |
 | `linkedin.campaign.pause` / `linkedin.campaign.resume` | `campaign_id` integer (optional) | the campaign |
