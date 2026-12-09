@@ -20,4 +20,4 @@ You also need Treg set up and signed in. In Claude Code:
 
 Then run `/mcp`, pick treg and sign in.
 
-More: https://wowreach-website.vercel.app
+More: https://warmkite.com
