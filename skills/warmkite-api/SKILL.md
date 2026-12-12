@@ -1,6 +1,6 @@
 ---
 name: warmkite-api
-description: Run LinkedIn outreach for the user with the Warmkite API. Use when the user wants to set up Warmkite, invite people on LinkedIn, run a LinkedIn campaign, follow up, connect their LinkedIn account, or read and answer LinkedIn replies. Signs the user in with a short code if there is no Warmkite key yet.
+description: Run LinkedIn outreach for the user with the Warmkite API. Use when the user wants to set up Warmkite, invite people on LinkedIn, run a LinkedIn campaign, follow up, connect their LinkedIn account, find people to contact on LinkedIn, or read and answer LinkedIn replies. Signs the user in with a short code if there is no Warmkite key yet.
 ---
 
 # Warmkite: LinkedIn outreach for your agent
@@ -82,10 +82,27 @@ Never ask the user to paste their LinkedIn password or cookies into the chat.
 
 ### 3. Find people with a real reason to talk
 
-Use whatever search tools you have to find people who show a reason to reach out now: a comment
-on a post about the problem the user solves, their company hiring for a related role, a new job,
-new funding. For each person keep `profile_url` (linkedin.com/in/…), `first_name`, `company`,
-`signal` (short tag like `hiring`, `job_change`, `commented_post`) and `why_now` (one sentence).
+Look for people who show a reason to reach out now: a comment on a post about the problem the
+user solves, their company hiring for a related role, new funding. Warmkite can search for them
+(or use the user's own list, or your own search tools if you have them):
+
+- `linkedin.search.sources` (free): what search can find, each with its Treg endpoint id and a
+  docs link listing its parameters.
+- `linkedin.search` with `{"endpoint":"…","body":{…}}` (or `"query":{…}` for GET sources). The
+  answer has the provider's `result`, the exact `cost_usd` and the `wallet_usd` left. Each search
+  costs what Treg charges for it, usually a fraction of a cent, from the wallet.
+  - Posts about a topic: `anyapi.linkedin.search.posts` with `{"query":"…","datePosted":"last-week"}`;
+    each post has `authorName` and `authorUrl`.
+  - Who commented on a post: `treg.linkedin.post.comments` with `{"post_id":"…"}`.
+  - Companies hiring: `anyapi.linkedin.search.jobs` with `{"query":"<title>","postedLimit":"week"}`,
+    then the decision maker with `blitzapi.people.waterfall-icp`
+    `{"company_linkedin_url":"…","cascade":[{"include_title":["founder","cto"],"location":["WORLD"]}],"max_results":1}`.
+  - Recent funding: `getleadsio.companies.funding.feed` with `"query":{"limit":"20"}`.
+- Before a run of many searches, tell the user roughly what it will cost, keep a running total,
+  and stop before you go past it.
+
+For each person keep `profile_url` (linkedin.com/in/…), `first_name`, `company`, `signal` (short
+tag like `hiring`, `commented_post`, `funding`) and `why_now` (one sentence).
 
 Show the user the list and the notes before adding anyone. Adding people costs money.
 
@@ -118,7 +135,7 @@ be turned off. Don't promise faster sending.
 - `linkedin.campaign.pause` / `linkedin.campaign.resume`.
 - `linkedin.campaign.update`: new texts apply only to steps not sent yet.
 - `linkedin.contacts.remove` with `{"profile_urls":[…]}`: drop people not invited yet (refunded as credit).
-- `linkedin.usage.get`: what was charged and the credit left.
+- `linkedin.usage.get`: what was charged, search spend, and the credit left.
 
 ### 6. Handle replies
 
