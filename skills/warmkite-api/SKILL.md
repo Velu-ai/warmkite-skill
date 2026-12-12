@@ -1,9 +1,9 @@
 ---
 name: warmkite-api
-description: Run LinkedIn outreach for the user with the Warmkite API and their Warmkite API key. Use when the user wants to invite people on LinkedIn, run a LinkedIn campaign, follow up, connect their LinkedIn account, or read and answer LinkedIn replies, and has a Warmkite key (WARMKITE_API_KEY).
+description: Run LinkedIn outreach for the user with the Warmkite API. Use when the user wants to set up Warmkite, invite people on LinkedIn, run a LinkedIn campaign, follow up, connect their LinkedIn account, or read and answer LinkedIn replies. Signs the user in with a short code if there is no Warmkite key yet.
 ---
 
-# Warmkite: LinkedIn outreach with an API key
+# Warmkite: LinkedIn outreach for your agent
 
 Warmkite reaches people on LinkedIn for the user: a connection invite with a personal note, a
 message after they accept, up to 2 follow-ups, and a full stop the moment they reply. You call its
@@ -22,9 +22,9 @@ curl -s -X POST https://api.warmkite.com/v1/linkedin.account.status \
   -H "Content-Type: application/json" -d '{}'
 ```
 
-- The key: use `$WARMKITE_API_KEY` if it is set, else the key the user gave you. If there is
-  none, ask them to create one at https://app.warmkite.com/app/ (API keys) and set
-  `WARMKITE_API_KEY`. Never print the key back or write it into files you commit.
+- The key: use `$WARMKITE_API_KEY` if it is set, else the one saved in
+  `~/.config/warmkite/api_key`, else the key the user gave you. If there is none, sign the user
+  in (step 0 below). Never print the key back or write it into files you commit.
 - Check a key for free: `GET https://api.warmkite.com/v1/account` (401 = bad key).
 - Errors: `{"error":{"code":"…","message":"…"}}`. `402 insufficient_balance` means the wallet is
   too low: nothing was sent or charged. Give the user the link in the message to add money.
@@ -33,7 +33,42 @@ curl -s -X POST https://api.warmkite.com/v1/linkedin.account.status \
 
 ## The flow
 
-### 1. Connect LinkedIn (once)
+Setup runs in this order, and each step waits for the one before: sign in, add money, connect
+LinkedIn. Skip any step that is already done.
+
+### 0. Sign in (once, only if there is no key)
+
+Warmkite signs agents in with a short code, like `gh auth login`. No key is needed for this.
+
+```bash
+curl -s -X POST https://api.warmkite.com/v1/device/start \
+  -H "Content-Type: application/json" -d '{"client_name":"<your agent name, e.g. Claude Code>"}'
+```
+
+- Show the user `verification_uri_complete` and `user_code`, e.g. "Open this link, sign in with
+  your work email and approve the code WDJB-MJHT. A new email creates your Warmkite account."
+- Then call `POST https://api.warmkite.com/v1/device/token` with `{"device_code":"…"}` every
+  `interval` seconds (5). Keep `device_code` to yourself: never show it to the user.
+  - `{"status":"pending"}`: keep waiting. The code lasts 15 minutes.
+  - `{"status":"approved","api_key":"wko_…",…}`: you get the key once. Save it where only the
+    user can read it and you can find it next time:
+    `mkdir -p ~/.config/warmkite && umask 077 && printf %s "$KEY" > ~/.config/warmkite/api_key`.
+    Tell the user it worked and which account it is (`account.name`).
+  - `expired_token`: start again. `access_denied`: the user cancelled, so stop and ask them.
+- Never ask the user to paste a password, a sign-in link or the code from their email into the chat.
+
+### 1. Add money (once, before LinkedIn)
+
+LinkedIn can be connected only when the wallet holds at least $5 (connecting buys a dedicated
+IP for the account). The sign-in answer says so in `wallet.needs_money`, and
+`linkedin.account.connect` answers `402 add_money_first` while it is short.
+
+- Give the user `wallet.add_money_url` (or the link in the 402 message): "Add at least $5 to your
+  Warmkite wallet here. The smallest top-up is $5." They pay on that page themselves.
+- After they say they're done, call `linkedin.account.connect` (next step). If it still answers
+  `add_money_first`, the payment hasn't landed yet: wait a minute and try again.
+
+### 2. Connect LinkedIn (once)
 
 Call `linkedin.account.status`. If it is `not_connected` or `needs_reconnect`:
 
@@ -45,7 +80,7 @@ Call `linkedin.account.status`. If it is `not_connected` or `needs_reconnect`:
 
 Never ask the user to paste their LinkedIn password or cookies into the chat.
 
-### 2. Find people with a real reason to talk
+### 3. Find people with a real reason to talk
 
 Use whatever search tools you have to find people who show a reason to reach out now: a comment
 on a post about the problem the user solves, their company hiring for a related role, a new job,
@@ -54,7 +89,7 @@ new funding. For each person keep `profile_url` (linkedin.com/in/…), `first_na
 
 Show the user the list and the notes before adding anyone. Adding people costs money.
 
-### 3. Create the campaign and add people
+### 4. Create the campaign and add people
 
 - `linkedin.campaign.create`:
   `{"name":"…","invite_note":"…","message1":"…","followup1":"…","followup2":"…"}`.
@@ -72,7 +107,7 @@ Writing notes:
 - Lead with the signal: "Saw your comment on…", "Congrats on the new role at…".
 - Invite notes under 200 characters. Plain and short. No hype, no fake familiarity, no links.
 
-### 4. Let it run
+### 5. Let it run
 
 Warmkite sends at a human pace: weekdays in the user's working hours, about 5 invites a day in
 week 1 rising to 15-25, a weekly cap, and a full pause on any LinkedIn warning. These limits can't
@@ -85,7 +120,7 @@ be turned off. Don't promise faster sending.
 - `linkedin.contacts.remove` with `{"profile_urls":[…]}`: drop people not invited yet (refunded as credit).
 - `linkedin.usage.get`: what was charged and the credit left.
 
-### 5. Handle replies
+### 6. Handle replies
 
 Follow-ups stop by themselves when someone replies.
 - `linkedin.threads.list` with `{"unread_only":true}`, then `linkedin.thread.get` with `{"thread_id":…}`.
