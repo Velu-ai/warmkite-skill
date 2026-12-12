@@ -30,6 +30,10 @@ curl -s -X POST https://api.warmkite.com/v1/linkedin.account.status \
   too low: nothing was sent or charged. Give the user the link in the message to add money.
 - More than one LinkedIn account: add `-H "X-Warmkite-Workspace: <name>"`. Without it you use the
   `default` workspace, the one connected in the dashboard.
+- If `api.warmkite.com` can't be reached (a proxy refusal such as 403, a DNS error or a
+  timeout), don't retry and don't try other hosts. Tell the user their environment's network
+  blocks Warmkite, and offer the Warmkite connector (`https://api.warmkite.com/mcp`) in Claude.ai
+  or ChatGPT, or running this on a machine with normal network access. Then stop.
 - If you already have Warmkite MCP tools (`get_wallet`, `connect_linkedin`, `search_people`,
   `add_contacts` and so on, from `https://api.warmkite.com/mcp`), use them instead of curl. They
   run the same operations at the same prices, and the flow below is the same.
